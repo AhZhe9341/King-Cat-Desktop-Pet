@@ -216,5 +216,37 @@ class TestV8MinimalArchitectureAndStabilityGuards(unittest.TestCase):
         self.assertIn("SetWindowPos.argtypes", wt_src)
 
 
+    def test_cli_scripts_and_ci_workflows_handle_windows_cp1252_locale_without_crash(self):
+        """Regression for GitHub Actions windows-latest UnicodeEncodeError under cp1252."""
+        import subprocess
+        import sys
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = "cp1252"
+        env.pop("PYTHONUTF8", None)
+
+        # 1. tools/verify_assets.py must succeed cleanly even when console encoding is cp1252
+        r_ver = subprocess.run(
+            [sys.executable, "-B", "tools/verify_assets.py", "--assets", "assets", "--states", "sleep", "--max-mb", "2"],
+            cwd=root, env=env, capture_output=True, text=True, errors="replace",
+        )
+        self.assertEqual(r_ver.returncode, 0, f"verify_assets.py crashed under cp1252:\n{r_ver.stderr}")
+
+        # 2. build_exe.py must print non-ASCII status messages safely even under cp1252
+        r_bld = subprocess.run(
+            [sys.executable, "-B", "build_exe.py", "--help"],
+            cwd=root, env=env, capture_output=True, text=True, errors="replace",
+        )
+        self.assertEqual(r_bld.returncode, 0, f"build_exe.py crashed under cp1252:\n{r_bld.stderr}")
+
+        # 3. GitHub Actions workflows must explicitly enforce UTF-8 on windows-latest runners
+        for wf in ("ci.yml", "release.yml"):
+            with open(os.path.join(root, ".github", "workflows", wf), "r", encoding="utf-8") as f:
+                wf_txt = f.read()
+            self.assertIn("PYTHONUTF8", wf_txt, f"{wf} must set PYTHONUTF8 for windows-latest!")
+            self.assertIn("PYTHONIOENCODING", wf_txt, f"{wf} must set PYTHONIOENCODING for windows-latest!")
+
+
 if __name__ == "__main__":
     unittest.main()

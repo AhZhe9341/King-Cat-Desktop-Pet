@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import math
 import os
+import sys
 import random
 import struct
 import wave
@@ -85,7 +86,18 @@ def generate_purr_wav(
     return output_path
 
 
+def _ensure_utf8_stdio() -> None:
+    """Ensure stdout/stderr never fail with UnicodeEncodeError on English Windows (cp1252) runners."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
 def main() -> None:
+    _ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="合成低频柔和猫咪呼噜声循环 WAV")
     parser.add_argument("--output", default="assets/audio/purr_loop.wav", help="输出 WAV 文件路径")
     parser.add_argument("--duration", type=float, default=4.0, help="循环时长（秒）")

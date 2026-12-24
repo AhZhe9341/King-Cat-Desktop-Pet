@@ -24,8 +24,8 @@
 ### 方式二：从源码运行（Windows / Python 3.10+）
 
 ```powershell
-git clone https://github.com/<你的用户名>/<仓库名>.git
-cd <仓库名>
+git clone https://github.com/AhZhe9341/King-Cat-Desktop-Pet.git
+cd King-Cat-Desktop-Pet
 pip install -r requirements.txt
 python desktop_pet.py
 ```

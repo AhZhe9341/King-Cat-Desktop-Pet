@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from typing import List, Tuple
 
 import numpy as np
@@ -153,7 +154,18 @@ def verify(assets_dir: str, states: List[str], max_mb: float, min_frames: int = 
     return errors
 
 
+def _ensure_utf8_stdio() -> None:
+    """Ensure stdout/stderr never fail with UnicodeEncodeError on English Windows (cp1252) runners."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
 def main() -> None:
+    _ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="校验动画帧资产完整性与体积预算")
     parser.add_argument("--assets", default="assets", help="assets 目录路径")
     parser.add_argument("--states", nargs="+", default=["idle", "walk", "pet_purr", "paw_swat"], help="要校验的状态名")

@@ -13,6 +13,16 @@ import subprocess
 import sys
 
 
+def _ensure_utf8_stdio() -> None:
+    """Ensure stdout/stderr never fail with UnicodeEncodeError on English Windows (cp1252) runners."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
 def build_pyinstaller_cmd(onedir: bool = False) -> list[str]:
     sep = ";" if sys.platform == "win32" else ":"
     icon_path = os.path.join("assets", "king_cat.ico")
@@ -45,6 +55,7 @@ def build_pyinstaller_cmd(onedir: bool = False) -> list[str]:
 
 
 def main() -> int:
+    _ensure_utf8_stdio()
     parser = argparse.ArgumentParser(description="打包国王小猫桌面宠物独立可执行文件")
     parser.add_argument("--onedir", action="store_true", help="打包为目录版（冷启动更快）而非单文件 .exe")
     args = parser.parse_args()
