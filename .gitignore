@@ -1,0 +1,27 @@
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# PyInstaller build artifacts (never commit huge binaries or temp folders to git)
+build/
+dist/
+*.spec
+
+# Local update archives, previews & raw art sources
+*.zip
+preview_*.png
+raw_art/
+raw_clips/
+
+# IDE & OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+.pytest_cache/
+.coverage
